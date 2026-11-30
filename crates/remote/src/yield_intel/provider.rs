@@ -1,6 +1,7 @@
 //! DefiLlama and on-chain data normalization for yield discovery.
 
 use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use alloy_primitives::{Address, B256};
@@ -24,7 +25,17 @@ pub struct YieldProvider {
     protocols_url: String,
     hacks_url: String,
     chart_url: String,
+    /// Per-URL validators and bodies so an unchanged upstream document can be
+    /// served from a `304 Not Modified` instead of re-downloaded every refresh.
+    conditional: Arc<Mutex<HashMap<String, CachedRaw>>>,
     pub rpc: RpcClient,
+}
+
+#[derive(Clone)]
+struct CachedRaw {
+    etag: Option<String>,
+    last_modified: Option<String>,
+    body: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -165,6 +176,7 @@ impl YieldProvider {
                 .unwrap_or_else(|_| DEFAULT_HACKS_URL.to_string()),
             chart_url: std::env::var("EOLLO_YIELD_CHART_URL")
                 .unwrap_or_else(|_| DEFAULT_CHART_URL.to_string()),
+            conditional: Arc::new(Mutex::new(HashMap::new())),
             rpc,
         }
     }
@@ -279,13 +291,45 @@ impl YieldProvider {
     }
 
     async fn get<T: for<'de> Deserialize<'de>>(&self, url: &str) -> Result<T, YieldError> {
-        let response = self
-            .http
-            .get(url)
+        let text = self.get_raw(url).await?;
+        serde_json::from_str(&text).map_err(|error| {
+            YieldError::Unavailable(format!("{url} returned invalid JSON: {error}"))
+        })
+    }
+
+    /// Fetch a URL with conditional-GET validators. When the upstream returns
+    /// `304 Not Modified` the cached body is reused, so steady-state refreshes
+    /// cost no payload bandwidth.
+    async fn get_raw(&self, url: &str) -> Result<String, YieldError> {
+        let (cached_etag, cached_modified) = {
+            let cache = self.conditional.lock().unwrap();
+            cache.get(url).map_or((None, None), |entry| {
+                (entry.etag.clone(), entry.last_modified.clone())
+            })
+        };
+        let mut request = self.http.get(url);
+        if let Some(etag) = &cached_etag {
+            request = request.header(reqwest::header::IF_NONE_MATCH, etag);
+        }
+        if let Some(modified) = &cached_modified {
+            request = request.header(reqwest::header::IF_MODIFIED_SINCE, modified);
+        }
+        let response = request
             .send()
             .await
             .map_err(|error| YieldError::Unavailable(format!("{url}: {error}")))?;
         let status = response.status();
+        if status == reqwest::StatusCode::NOT_MODIFIED {
+            let cache = self.conditional.lock().unwrap();
+            return cache
+                .get(url)
+                .map(|entry| entry.body.clone())
+                .ok_or_else(|| {
+                    YieldError::Unavailable(format!("{url}: 304 without a cached body"))
+                });
+        }
+        let etag = header_string(&response, reqwest::header::ETAG);
+        let last_modified = header_string(&response, reqwest::header::LAST_MODIFIED);
         let text = response
             .text()
             .await
@@ -296,10 +340,27 @@ impl YieldProvider {
                 text.chars().take(200).collect::<String>()
             )));
         }
-        serde_json::from_str(&text).map_err(|error| {
-            YieldError::Unavailable(format!("{url} returned invalid JSON: {error}"))
-        })
+        self.conditional.lock().unwrap().insert(
+            url.to_string(),
+            CachedRaw {
+                etag,
+                last_modified,
+                body: text.clone(),
+            },
+        );
+        Ok(text)
     }
+}
+
+fn header_string(
+    response: &reqwest::Response,
+    name: reqwest::header::HeaderName,
+) -> Option<String> {
+    response
+        .headers()
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_owned)
 }
 
 #[derive(Debug, Deserialize)]
@@ -500,5 +561,57 @@ mod tests {
         assert_eq!(tvl_to_u64(1.4), 1);
         assert_eq!(tvl_to_u64(f64::NAN), 0);
         assert_eq!(tvl_to_u64(-1.0), 0);
+    }
+
+    #[tokio::test]
+    async fn conditional_get_reuses_body_on_not_modified() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        use axum::{
+            Router,
+            http::{HeaderMap, StatusCode, header},
+            routing::get,
+        };
+
+        let calls = Arc::new(AtomicUsize::new(0));
+        let control = calls.clone();
+        let app = Router::new().route(
+            "/doc",
+            get(move |headers: HeaderMap| {
+                let control = control.clone();
+                async move {
+                    control.fetch_add(1, Ordering::SeqCst);
+                    let etag = "\"v1\"";
+                    let matched = headers
+                        .get(header::IF_NONE_MATCH)
+                        .and_then(|value| value.to_str().ok())
+                        == Some(etag);
+                    if matched {
+                        return (
+                            StatusCode::NOT_MODIFIED,
+                            [(header::ETAG, etag)],
+                            String::new(),
+                        );
+                    }
+                    (
+                        StatusCode::OK,
+                        [(header::ETAG, etag)],
+                        "{\"ok\":true}".to_string(),
+                    )
+                }
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/doc", listener.local_addr().unwrap());
+        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+
+        let provider = YieldProvider::new(RpcClient::new(String::new()));
+        let first = provider.get_raw(&url).await.unwrap();
+        let second = provider.get_raw(&url).await.unwrap();
+        assert_eq!(first, second);
+        assert_eq!(first, "{\"ok\":true}");
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
+
+        server.abort();
     }
 }

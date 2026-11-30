@@ -38,11 +38,11 @@ local_state:
   max_age_secs: 60
   max_lag_blocks: 3
   v3_bitmap_radius: 16
-  v3_full_range: true
-  v3_max_loaded_ticks: 250000
+  v3_full_range: false
+  v3_max_loaded_ticks: 50000
   sync_mode: incremental
-  poll_interval_ms: 1000
-  full_reload_interval_secs: 900
+  poll_interval_ms: 12000
+  full_reload_interval_secs: 1800
   max_incremental_gap_blocks: 64
   v3_log_chunk_blocks: 5000
 
@@ -51,7 +51,7 @@ local_state:
 # curated universe when set.
 yield:
   enabled: true
-  refresh_secs: 300
+  refresh_secs: 600
   max_age_secs: 900
   hard_max_age_secs: 3600
   registry_path: null

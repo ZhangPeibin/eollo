@@ -60,6 +60,6 @@ local_state:
 yield:
   enabled: true
   chain: bsc
-  refresh_secs: 300
+  refresh_secs: 600
   max_age_secs: 900
   hard_max_age_secs: 3600
