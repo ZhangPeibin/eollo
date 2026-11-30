@@ -1,5 +1,5 @@
 version: 1
-reviewed_at: "2026-11-18"
+reviewed_at: "2026-11-30"
 reviewer: "eollo-risk"
 entries:
   - id: lido-steth
@@ -444,3 +444,620 @@ entries:
     reviewed_at: "2026-11-26"
     reviewer: "eollo-risk"
     notes: Core USDT lending market; APY is the supply rate reported by DefiLlama.
+
+  - id: binance-wbeth
+    protocol_slug: binance-staked-eth
+    protocol_name: Binance Staked ETH
+    category: Liquid Staking
+    action: stake
+    safety_tier: experimental
+    contract: "0xa2E3356610840701BDf5611a53974510Ae27E2e1"
+    market_name: wBETH
+    deposit_asset_symbol: ETH
+    deposit_asset_address: native
+    deposit_decimals: 18
+    receipt_asset_symbol: wBETH
+    receipt_asset_address: "0xa2E3356610840701BDf5611a53974510Ae27E2e1"
+    receipt_decimals: 18
+    requires_wrap: false
+    defillama_project: binance-staked-eth
+    defillama_symbol: WBETH
+    defillama_pool: 80b8bf92-b953-4c20-98ea-c9653ef2bb98
+    withdrawal:
+      mode: secondary_market
+      lockup_days: 0
+      notes: Primary mint and redemption are handled through Binance; wBETH is transferable on-chain.
+    risk_notes:
+      - code: CUSTODIAL
+        level: high
+        evidence: Issuance and redemption depend on Binance's staking operations.
+      - code: OFFCHAIN_ENTRY
+        level: medium
+        evidence: Retail mint and redemption are account-based rather than permissionless on-chain calls.
+      - code: DEPEG
+        level: medium
+        evidence: wBETH can trade below its protocol exchange rate.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: liquid-collective-lseth
+    protocol_slug: liquid-collective
+    protocol_name: Liquid Collective
+    category: Liquid Staking
+    action: stake
+    safety_tier: established
+    contract: "0x8c1BEd5b9a0928467c9B1341Da1D7BD5e10b6549"
+    market_name: LSETH
+    deposit_asset_symbol: ETH
+    deposit_asset_address: native
+    deposit_decimals: 18
+    receipt_asset_symbol: LsETH
+    receipt_asset_address: "0x8c1BEd5b9a0928467c9B1341Da1D7BD5e10b6549"
+    receipt_decimals: 18
+    requires_wrap: false
+    defillama_project: liquid-collective
+    defillama_symbol: LSETH
+    defillama_pool: 465d177e-3d0d-42c0-b5f5-31c857567135
+    withdrawal:
+      mode: secondary_market_or_queue
+      lockup_days: 0
+      notes: LsETH is transferable; direct redemption follows the protocol withdrawal queue.
+    risk_notes:
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Audited enterprise-grade liquid staking protocol with a permissioned operator set.
+      - code: DEPEG
+        level: medium
+        evidence: LsETH can trade below its protocol exchange rate.
+      - code: WITHDRAWAL_QUEUE
+        level: low
+        evidence: Direct exits depend on the withdrawal queue.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: stakewise-v3-oseth
+    protocol_slug: stakewise-v3
+    protocol_name: StakeWise V3
+    category: Liquid Staking
+    action: stake
+    safety_tier: established
+    contract: "0xf1C9acDc66974dFB6dEcB12aA385b9cD01190E38"
+    market_name: osETH
+    deposit_asset_symbol: ETH
+    deposit_asset_address: native
+    deposit_decimals: 18
+    receipt_asset_symbol: osETH
+    receipt_asset_address: "0xf1C9acDc66974dFB6dEcB12aA385b9cD01190E38"
+    receipt_decimals: 18
+    requires_wrap: false
+    defillama_project: stakewise-v3
+    defillama_symbol: OSETH
+    defillama_pool: 4d01599c-69ae-41a3-bae1-5fab896f04c8
+    withdrawal:
+      mode: secondary_market_or_queue
+      lockup_days: 0
+      notes: osETH is transferable; direct redemption runs through OsTokenRedeemer.
+    risk_notes:
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Vault-based architecture with open-source contracts and audits.
+      - code: DEPEG
+        level: medium
+        evidence: osETH can trade below its protocol exchange rate.
+      - code: VALIDATOR_OPERATIONS
+        level: low
+        evidence: Yield depends on the curated vault operators.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: mantle-meth
+    protocol_slug: meth-protocol
+    protocol_name: Mantle Staked ETH
+    category: Liquid Staking
+    action: stake
+    safety_tier: experimental
+    contract: "0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa"
+    market_name: mETH
+    deposit_asset_symbol: ETH
+    deposit_asset_address: native
+    deposit_decimals: 18
+    receipt_asset_symbol: mETH
+    receipt_asset_address: "0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa"
+    receipt_decimals: 18
+    requires_wrap: false
+    defillama_project: meth-protocol
+    defillama_symbol: METH
+    defillama_pool: b9f2f00a-ba96-4589-a171-dde979a23d87
+    withdrawal:
+      mode: secondary_market_or_queue
+      lockup_days: 0
+      notes: mETH is transferable; direct redemption depends on the Mantle withdrawal flow.
+    risk_notes:
+      - code: BRIDGE
+        level: medium
+        evidence: The Ethereum mETH token depends on cross-chain infrastructure.
+      - code: DEPEG
+        level: medium
+        evidence: mETH can trade below its protocol exchange rate.
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Audited staking contracts.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: stader-ethx
+    protocol_slug: stader
+    protocol_name: Stader ETHx
+    category: Liquid Staking
+    action: stake
+    safety_tier: established
+    contract: "0xA35b1B31Ce002FBF2058D22F30f95D405200A15b"
+    market_name: ETHx
+    deposit_asset_symbol: ETH
+    deposit_asset_address: native
+    deposit_decimals: 18
+    receipt_asset_symbol: ETHx
+    receipt_asset_address: "0xA35b1B31Ce002FBF2058D22F30f95D405200A15b"
+    receipt_decimals: 18
+    requires_wrap: false
+    defillama_project: stader
+    defillama_symbol: ETHX
+    defillama_pool: 90bfb3c2-5d35-4959-a275-ba5085b08aa3
+    withdrawal:
+      mode: secondary_market_or_queue
+      lockup_days: 0
+      notes: ETHx is transferable; direct redemption depends on the Stader withdrawal flow.
+    risk_notes:
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Audited staking pool contracts.
+      - code: DEPEG
+        level: medium
+        evidence: ETHx can trade below its protocol exchange rate.
+      - code: VALIDATOR_OPERATIONS
+        level: low
+        evidence: Yield depends on the curated node operator set.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: frax-sfrxeth
+    protocol_slug: frax-ether
+    protocol_name: Frax Ether
+    category: Liquid Staking
+    action: stake
+    safety_tier: established
+    contract: "0xac3E018457B222d93114458476f3E3416Abbe38F"
+    market_name: sfrxETH
+    deposit_asset_symbol: ETH
+    deposit_asset_address: native
+    deposit_decimals: 18
+    receipt_asset_symbol: sfrxETH
+    receipt_asset_address: "0xac3E018457B222d93114458476f3E3416Abbe38F"
+    receipt_decimals: 18
+    requires_wrap: true
+    defillama_project: frax-ether
+    defillama_symbol: SFRXETH
+    defillama_pool: 5b3aebb3-891d-47fc-92e2-927ada3d5b82
+    withdrawal:
+      mode: secondary_market_or_queue
+      lockup_days: 0
+      notes: sfrxETH is transferable; direct redemption unwinds frxETH and the staking queue.
+    risk_notes:
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Audited Frax Ether contracts.
+      - code: PEG_AMM
+        level: medium
+        evidence: The frxETH peg depends on the Frax AMO and Curve liquidity.
+      - code: DEPEG
+        level: medium
+        evidence: sfrxETH can trade below its protocol exchange rate.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: origin-oeth
+    protocol_slug: origin-ether
+    protocol_name: Origin Ether
+    category: Liquid Staking
+    action: stake
+    safety_tier: established
+    contract: "0x856c4Efb76C1D1AE02e20CEB03A2A6a08b0b8dC3"
+    market_name: OETH
+    deposit_asset_symbol: ETH
+    deposit_asset_address: native
+    deposit_decimals: 18
+    receipt_asset_symbol: OETH
+    receipt_asset_address: "0x856c4Efb76C1D1AE02e20CEB03A2A6a08b0b8dC3"
+    receipt_decimals: 18
+    requires_wrap: false
+    defillama_project: origin-ether
+    defillama_symbol: OETH
+    defillama_pool: 423681e3-4787-40ce-ae43-e9f67c5269b3
+    withdrawal:
+      mode: secondary_market_or_queue
+      lockup_days: 0
+      notes: OETH is transferable; direct redemption depends on the vault and strategy liquidity.
+    risk_notes:
+      - code: STRATEGY
+        level: medium
+        evidence: OETH is backed by a basket of liquid staking tokens and strategies.
+      - code: DEPEG
+        level: medium
+        evidence: OETH can trade below its protocol exchange rate.
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Audited Origin vault contracts.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: fluid-fweth
+    protocol_slug: fluid-lending
+    protocol_name: Fluid Lending
+    category: Lending
+    action: lend
+    safety_tier: established
+    contract: "0x90551c1795392094FE6D29B758EcCD233cFAa260"
+    market_name: fWETH
+    deposit_asset_symbol: WETH
+    deposit_asset_address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+    deposit_decimals: 18
+    receipt_asset_symbol: fWETH
+    receipt_asset_address: "0x90551c1795392094FE6D29B758EcCD233cFAa260"
+    receipt_decimals: 18
+    requires_wrap: true
+    defillama_project: fluid-lending
+    defillama_symbol: ETH
+    defillama_pool: cbb9fc26-2b9e-436a-95d0-c75e2c0f5869
+    withdrawal:
+      mode: instant
+      lockup_days: 0
+      notes: Withdrawal is immediate while the market has available liquidity.
+    risk_notes:
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Audited Fluid lending contracts.
+      - code: LIQUIDITY
+        level: medium
+        evidence: Large utilization can temporarily limit withdrawals.
+      - code: ORACLE
+        level: low
+        evidence: Market safety depends on the configured oracle.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: etherfi-liquid-eth
+    protocol_slug: ether.fi-liquid
+    protocol_name: ether.fi Liquid
+    category: Yield Vault
+    action: stake
+    safety_tier: experimental
+    contract: "0xf0bb20865277aBd641a307eCe5Ee04E79073416C"
+    market_name: liquidETH
+    deposit_asset_symbol: WETH
+    deposit_asset_address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+    deposit_decimals: 18
+    receipt_asset_symbol: liquidETH
+    receipt_asset_address: "0xf0bb20865277aBd641a307eCe5Ee04E79073416C"
+    receipt_decimals: 18
+    requires_wrap: true
+    defillama_project: ether.fi-liquid
+    defillama_symbol: LIQUIDETH
+    defillama_pool: b86d4934-2e75-415a-bdd2-e28143d72491
+    withdrawal:
+      mode: queue
+      lockup_days: 7
+      notes: Veda BoringVault exits use an on-chain withdrawal queue rather than an instant redeem.
+    risk_notes:
+      - code: VAULT_CURATOR
+        level: medium
+        evidence: A curator allocates ETH and eETH across DeFi strategies.
+      - code: LIQUIDITY
+        level: medium
+        evidence: Withdrawals depend on the queue and strategy unwind liquidity.
+      - code: SMART_CONTRACT
+        level: medium
+        evidence: Newer vault architecture relative to core lending markets.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: compound-v3-weth
+    protocol_slug: compound-v3
+    protocol_name: Compound V3
+    category: Lending
+    action: lend
+    safety_tier: core
+    contract: "0xA17581A9E3356d9A858b789D68B4d866e593aE94"
+    market_name: cWETHv3
+    deposit_asset_symbol: WETH
+    deposit_asset_address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+    deposit_decimals: 18
+    receipt_asset_symbol: cWETHv3
+    receipt_asset_address: "0xA17581A9E3356d9A858b789D68B4d866e593aE94"
+    receipt_decimals: 18
+    requires_wrap: true
+    defillama_project: compound-v3
+    defillama_symbol: ETH
+    defillama_pool: 85c57261-b75b-4447-a115-d79b1a7de8ed
+    withdrawal:
+      mode: instant
+      lockup_days: 0
+      notes: Comet balances accrue in place; withdrawal is immediate while the base asset is available.
+    risk_notes:
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Compound V3 has multiple audits and a long production history.
+      - code: ORACLE
+        level: low
+        evidence: Collateral pricing depends on the Comet oracle configuration.
+      - code: LIQUIDITY
+        level: low
+        evidence: Large utilization can temporarily limit withdrawals.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; the supplied balance is read from the Comet contract.
+
+  - id: lista-slisbnb
+    chain: bsc
+    protocol_slug: lista-liquid-staking
+    protocol_name: Lista Liquid Staking
+    category: Liquid Staking
+    action: stake
+    safety_tier: established
+    contract: "0xB0b84D294e0C75A6abe60171b70edEb2EFd14A1B"
+    market_name: slisBNB
+    deposit_asset_symbol: BNB
+    deposit_asset_address: native
+    deposit_decimals: 18
+    receipt_asset_symbol: slisBNB
+    receipt_asset_address: "0xB0b84D294e0C75A6abe60171b70edEb2EFd14A1B"
+    receipt_decimals: 18
+    requires_wrap: false
+    defillama_project: lista-liquid-staking
+    defillama_symbol: SLISBNB
+    defillama_pool: 50bb5f69-85ea-4f70-81da-3661a1633fc4
+    withdrawal:
+      mode: secondary_market_or_queue
+      lockup_days: 0
+      notes: slisBNB is transferable; direct redemption depends on the ListaStakeManager queue.
+    risk_notes:
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Audited staking manager built on BSC StakeHub.
+      - code: VALIDATOR_OPERATIONS
+        level: low
+        evidence: Yield depends on the delegated validator set.
+      - code: DEPEG
+        level: medium
+        evidence: slisBNB can trade below its protocol exchange rate.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: binance-wbeth-bsc
+    chain: bsc
+    protocol_slug: binance-staked-eth
+    protocol_name: Binance Staked ETH
+    category: Liquid Staking
+    action: stake
+    safety_tier: experimental
+    contract: "0xa2E3356610840701BDf5611a53974510Ae27E2e1"
+    market_name: wBETH
+    deposit_asset_symbol: ETH
+    deposit_asset_address: "0x2170Ed0880ac9A755fd29B2688956BD959F933F8"
+    deposit_decimals: 18
+    receipt_asset_symbol: wBETH
+    receipt_asset_address: "0xa2E3356610840701BDf5611a53974510Ae27E2e1"
+    receipt_decimals: 18
+    requires_wrap: false
+    defillama_project: binance-staked-eth
+    defillama_symbol: WBETH
+    defillama_pool: 566c64cb-c1ec-4027-bb67-1e9326d6d48a
+    withdrawal:
+      mode: secondary_market
+      lockup_days: 0
+      notes: wBETH on BSC is a bridged representation; primary mint and redemption are handled by Binance.
+    risk_notes:
+      - code: CUSTODIAL
+        level: high
+        evidence: Issuance and redemption depend on Binance's staking operations.
+      - code: BRIDGE
+        level: medium
+        evidence: The BSC token representation depends on cross-chain custody.
+      - code: DEPEG
+        level: medium
+        evidence: wBETH can trade below its protocol exchange rate.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: aave-v3-wbnb-bsc
+    chain: bsc
+    protocol_slug: aave-v3
+    protocol_name: Aave V3
+    category: Lending
+    action: lend
+    safety_tier: established
+    contract: "0x6807dc923806fE8Fd134338EABCA509979a7e0cB"
+    market_name: Aave V3 WBNB
+    deposit_asset_symbol: WBNB
+    deposit_asset_address: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"
+    deposit_decimals: 18
+    receipt_asset_symbol: aBnbWBNB
+    receipt_asset_address: "0x9B00a09492a626678E5A3009982191586C444Df9"
+    receipt_decimals: 18
+    requires_wrap: true
+    defillama_project: aave-v3
+    defillama_symbol: WBNB
+    defillama_pool: 9380e5ac-3b75-468c-951c-c24ff6497e80
+    withdrawal:
+      mode: instant
+      lockup_days: 0
+      notes: Withdrawal is immediate while the reserve has available liquidity.
+    risk_notes:
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Aave V3 has multiple audits and a long production history.
+      - code: ORACLE
+        level: low
+        evidence: Collateral pricing depends on the Aave oracle configuration.
+      - code: LIQUIDITY
+        level: low
+        evidence: Large utilization can temporarily limit withdrawals.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: venus-veth
+    chain: bsc
+    protocol_slug: venus-core-pool
+    protocol_name: Venus Core Pool
+    category: Lending
+    action: lend
+    safety_tier: established
+    contract: "0xf508fCD89b8bd15579dc79A6827cB4686A3592c8"
+    market_name: vETH
+    deposit_asset_symbol: ETH
+    deposit_asset_address: "0x2170Ed0880ac9A755fd29B2688956BD959F933F8"
+    deposit_decimals: 18
+    receipt_asset_symbol: vETH
+    receipt_asset_address: "0xf508fCD89b8bd15579dc79A6827cB4686A3592c8"
+    receipt_decimals: 8
+    requires_wrap: false
+    defillama_project: venus-core-pool
+    defillama_symbol: ETH
+    defillama_pool: de8928ad-d03a-423d-92d7-3c4648e3ffd2
+    withdrawal:
+      mode: instant
+      lockup_days: 0
+      notes: Redeem vETH for ETH from the Venus pool; utilization can limit immediate exits.
+    risk_notes:
+      - code: SMART_CONTRACT
+        level: low
+        evidence: Venus Core Pool is a long-running Compound v2 fork on BSC.
+      - code: LIQUIDITY
+        level: medium
+        evidence: Withdrawals depend on available ETH liquidity in the pool.
+      - code: ORACLE
+        level: medium
+        evidence: Market safety depends on the Venus price oracle configuration.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: mellow-earneth
+    protocol_slug: mellow-core
+    protocol_name: Mellow
+    category: Yield Vault
+    action: stake
+    safety_tier: experimental
+    contract: "0x6a37725ca7f4CE81c004c955f7280d5C704a249e"
+    market_name: Lido earnETH
+    deposit_asset_symbol: ETH
+    deposit_asset_address: native
+    deposit_decimals: 18
+    receipt_asset_symbol: earnETH
+    receipt_asset_address: "0xBBFC8683C8fE8cF73777feDE7ab9574935fea0A4"
+    receipt_decimals: 18
+    requires_wrap: false
+    defillama_project: mellow-core
+    defillama_symbol: EARNETH
+    defillama_pool: d0f54ea9-b41f-5d60-a2fc-9a34eb211bbb
+    withdrawal:
+      mode: queue
+      lockup_days: 0
+      notes: Deposits and redemptions route through Mellow queues; earnETH is the transferable share token.
+    risk_notes:
+      - code: VAULT_CURATOR
+        level: medium
+        evidence: A curator allocates ETH across Lido-based strategies.
+      - code: LIQUIDITY
+        level: medium
+        evidence: Redemptions depend on queue and strategy unwind liquidity.
+      - code: SMART_CONTRACT
+        level: medium
+        evidence: Newer vault architecture relative to core staking contracts.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; yield.build and yield.withdraw are not implemented for it.
+
+  - id: aave-v4-weth
+    protocol_slug: aave-v4
+    protocol_name: Aave V4
+    category: Lending
+    action: lend
+    safety_tier: experimental
+    contract: "0x7320CF22Ac095bA2a2e0a652F77efB836c2E751b"
+    market_name: Aave V4 Core WETH
+    deposit_asset_symbol: WETH
+    deposit_asset_address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+    deposit_decimals: 18
+    receipt_asset_symbol: waCoreWETH
+    receipt_asset_address: "0x7320CF22Ac095bA2a2e0a652F77efB836c2E751b"
+    receipt_decimals: 18
+    requires_wrap: true
+    defillama_project: aave-v4
+    defillama_symbol: WETH
+    defillama_pool: e25b2934-8c6c-468a-b680-d6cba811b85f
+    withdrawal:
+      mode: instant
+      lockup_days: 0
+      notes: Wrapped supply is redeemable through the V4 tokenization spoke while liquidity is available.
+    risk_notes:
+      - code: SMART_CONTRACT
+        level: medium
+        evidence: Aave V4 introduces a new hub-and-spoke architecture with a short production history.
+      - code: ORACLE
+        level: low
+        evidence: Pricing depends on the V4 hub oracle configuration.
+      - code: LIQUIDITY
+        level: low
+        evidence: Large utilization can temporarily limit withdrawals.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; supply is tokenized as waCoreWETH by the CORE_WETH tokenization spoke.
+
+  - id: lista-lending-bnb
+    chain: bsc
+    protocol_slug: lista-lending
+    protocol_name: Lista Lending
+    category: Lending
+    action: lend
+    safety_tier: experimental
+    contract: "0x57134a64B7cD9F9eb72F8255A671F5Bf2fe3E2d0"
+    market_name: Gauntlet x Lista BNB
+    deposit_asset_symbol: WBNB
+    deposit_asset_address: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"
+    deposit_decimals: 18
+    receipt_asset_symbol: vGauntletBNB
+    receipt_asset_address: "0x57134a64B7cD9F9eb72F8255A671F5Bf2fe3E2d0"
+    receipt_decimals: 18
+    requires_wrap: true
+    defillama_project: lista-lending
+    defillama_symbol: BNB
+    defillama_pool: e15db93c-9c49-490c-896d-24092b4d7471
+    withdrawal:
+      mode: instant
+      lockup_days: 0
+      notes: Vault shares are redeemable while the underlying market has available liquidity.
+    risk_notes:
+      - code: VAULT_CURATOR
+        level: medium
+        evidence: Gauntlet curates the vault's allocation across Lista markets.
+      - code: LIQUIDITY
+        level: medium
+        evidence: Withdrawals depend on utilization in the underlying markets.
+      - code: SMART_CONTRACT
+        level: medium
+        evidence: Moolah-style isolated markets carry a shorter production history than the core Venus pool.
+    reviewed_at: "2026-11-30"
+    reviewer: "eollo-risk"
+    notes: Discover-only entry; the receipt is the Gauntlet x Lista BNB vault share.
