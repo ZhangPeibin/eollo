@@ -190,10 +190,12 @@ Skill: [swap](skills/swap/SKILL.md) · Docs: [swap.quote](docs/capabilities/swap
 
 #### `yield.discover`
 
-`yield.discover` reads native-asset staking and lending opportunities. Use ETH on Ethereum and BNB
-on BSC with `--chain bsc`. It returns a
-curated safety tier, APY components, TVL, withdrawal conditions, risk factors, and evidence, plus
-one recommendation with tradeoffs. It never builds, signs, or executes a transaction.
+`yield.discover` reads native-asset staking and lending opportunities across a curated set of ETH
+markets on Ethereum and BNB markets on BSC (`--chain bsc`). Coverage spans liquid staking and
+restaking tokens plus lending markets such as Aave, SparkLend, Compound, Morpho, Fluid, Lista and
+Venus. It returns a curated safety tier, APY components, TVL, withdrawal conditions, risk factors,
+and evidence, plus one recommendation with tradeoffs. It never builds, signs, or executes a
+transaction.
 
 ```bash
 eollo yield discover --asset ETH --amount 10 --json
@@ -206,6 +208,8 @@ eollo yield withdraw --opportunity aave-v3-weth --amount 10 --recipient 0x... --
 
 `yield.build` and `yield.withdraw` only return calldata and approval steps; they never sign or
 broadcast. `yield.history` returns historical APY, which is not current APY and not a guarantee.
+Some curated markets are discover-only: `yield.build` and `yield.withdraw` return `UNSUPPORTED`
+for markets whose local entry or exit path is not implemented yet.
 
 Ask the agent:
 
@@ -220,8 +224,8 @@ Skill: [yield](skills/yield/SKILL.md) · Docs: [yield](docs/capabilities/yield/R
 
 #### `position.analyze`
 
-`position.analyze` reads a wallet's positions across curated Lido, Rocket Pool, Aave, SparkLend,
-and Morpho markets. It pins balances to one Ethereum block and takes APY and risk context from the
+`position.analyze` reads a wallet's positions across the curated staking and lending markets. It
+pins balances to one block on the selected chain and takes APY and risk context from the
 `yield.discover` snapshot. Pass `--cost-basis` to compute PnL.
 
 ```bash

@@ -143,7 +143,7 @@ capability envelope v2（`meta`、`chain`、`block`、`as_of`、`provenance`、`
 
 | Capability | Status | CLI | 说明 |
 |---|---|---|---|
-| `yield.discover` | experimental | `eollo yield discover --asset ETH --amount 10` | Ethereum ETH 质押/借贷机会：安全层级、APY、TVL、提现条件、推荐 |
+| `yield.discover` | experimental | `eollo yield discover --asset ETH --amount 10` | ETH 或 BNB 质押/借贷机会：安全层级、APY、TVL、提现条件、推荐 |
 | `yield.build` | experimental | `eollo yield build --opportunity lido-steth --amount 10 --recipient 0x...` | 本地构造 stake/supply/deposit calldata 与授权步骤 |
 | `yield.history` | experimental | `eollo yield history --opportunity lido-steth --days 30` | 历史 APY、base/reward 拆分、TVL 与稳定性摘要 |
 | `yield.withdraw` | experimental | `eollo yield withdraw --opportunity aave-v3-weth --amount 10 --recipient 0x...` | 本地构造 withdraw/redeem/burn 退出 calldata |
@@ -183,8 +183,10 @@ Skill：[swap](skills/swap/SKILL.md) · 文档：[swap.quote](docs/capabilities/
 
 #### `yield.discover`
 
-Ethereum 主网 ETH 本位的质押和借贷机会发现。它返回 curated safety tier、APY 拆分、TVL、
-提现条件、风险因子和证据，并给出一个推荐和取舍理由；不构造、不签名、不执行。
+在 Ethereum 和 BSC（`--chain bsc`）上发现 curated 的 ETH、BNB 本位质押与借贷机会。覆盖流动性质押与
+再质押代币，以及 Aave、SparkLend、Compound、Morpho、Fluid、Lista、Venus 等借贷市场。它返回
+curated safety tier、APY 拆分、TVL、提现条件、风险因子和证据，并给出一个推荐和取舍理由；不构造、
+不签名、不执行。
 
 ```bash
 eollo yield discover --asset ETH --amount 10 --json
@@ -195,7 +197,8 @@ eollo yield withdraw --opportunity aave-v3-weth --amount 10 --recipient 0x... --
 ```
 
 `yield.build` / `yield.withdraw` 只构造 calldata 和授权步骤，不签名、不广播；`yield.history`
-读取历史 APY，历史值不是当前值，也不构成保证。
+读取历史 APY，历史值不是当前值，也不构成保证。部分 curated 市场目前只支持发现：其本地进入/退出
+路径尚未实现，`yield.build` / `yield.withdraw` 会返回 `UNSUPPORTED`。
 
 对 Agent 说：
 
@@ -209,8 +212,8 @@ Skill：[yield](skills/yield/SKILL.md) · 文档：[yield](docs/capabilities/yie
 
 #### `position.analyze`
 
-读取地址在 Lido/Rocket Pool/Aave/SparkLend/Morpho 等 curated 市场中的仓位。余额固定在同一
-Ethereum 区块，APY 和风险上下文来自 `yield.discover` 快照；可选提供 cost basis 计算 PnL。
+读取地址在 curated 质押与借贷市场中的仓位。余额固定在所选链的同一区块，APY 和风险上下文来自
+`yield.discover` 快照；可选提供 cost basis 计算 PnL。
 
 ```bash
 eollo position analyze --owner 0x... --json

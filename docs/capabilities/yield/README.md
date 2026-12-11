@@ -190,4 +190,11 @@ eollo yield withdraw --opportunity morpho-steakhouse-eth --amount 5 --recipient 
 - No approvals are returned; the position owner signs the exit directly.
 - Never signs or broadcasts. Simulate and inspect the step before signing.
 
+## Discover-only entries
+
+The registry also lists markets that are discoverable but have no local entry/exit calldata yet:
+wBETH, LsETH, osETH, mETH, ETHx, sfrxETH, OETH, fWETH, liquidETH, cWETHv3, earnETH,
+waCoreWETH, slisBNB, BSC wBETH, aBnbWBNB, vGauntletBNB and vETH. `yield.discover` returns them;
+`yield.build` and `yield.withdraw` return `UNSUPPORTED` for these ids.
+
 Schema: [`schemas/yield_withdraw.v2.json`](../../../schemas/yield_withdraw.v2.json).
