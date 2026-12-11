@@ -145,6 +145,8 @@ pub struct StateStatus {
     pub sync_mode: &'static str,
     pub sync_rpc_requests: u64,
     pub last_sync_ms: u128,
+    pub consecutive_failures: u32,
+    pub next_sync_delay_ms: u64,
     pub last_full_reload_secs: Option<u64>,
     pub applied_logs: u64,
     pub full_reloads: u64,
@@ -773,6 +775,7 @@ struct Published {
     last_error: Option<StateError>,
     sync_rpc_requests: u64,
     last_sync_ms: u128,
+    consecutive_failures: u32,
     last_full_reload: Option<Instant>,
     applied_logs: u64,
     full_reloads: u64,
@@ -812,6 +815,19 @@ fn now_secs() -> u64 {
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs()
+}
+
+/// Exponential backoff for a synchronizer that keeps failing. A successful
+/// pass resets the failure count, so the steady-state cadence stays at the
+/// configured poll interval. Failures double the delay up to a 60s ceiling and
+/// never spin faster than the base interval.
+fn backoff_delay_ms(failures: u32, base_ms: u64) -> u64 {
+    let base = base_ms.max(1);
+    if failures == 0 {
+        return base;
+    }
+    let shift = failures.min(10);
+    base.saturating_mul(1u64 << shift).min(60_000)
 }
 
 fn unsupported_pool(pool: &Pool) -> bool {
@@ -1053,6 +1069,11 @@ impl SnapshotStore {
             },
             sync_rpc_requests: state.sync_rpc_requests,
             last_sync_ms: state.last_sync_ms,
+            consecutive_failures: state.consecutive_failures,
+            next_sync_delay_ms: backoff_delay_ms(
+                state.consecutive_failures,
+                self.config.poll_interval_ms,
+            ),
             last_full_reload_secs: state.last_full_reload.map(|at| at.elapsed().as_secs()),
             applied_logs: state.applied_logs,
             full_reloads: state.full_reloads,
@@ -1147,22 +1168,42 @@ impl StateSynchronizer {
     }
 
     pub async fn run(self) {
+        let mut failures: u32 = 0;
         loop {
             let result = match self.store.config.sync_mode {
                 SyncMode::Full => self.sync_step(false).await,
                 SyncMode::Incremental => self.sync_step(true).await,
             };
-            if let Err(error) = result {
-                tracing::warn!(%error,"local state sync incomplete");
-                if matches!(error, StateError::Incomplete | StateError::Unsupported) {
-                    self.store.clear_pending_universe();
+            match &result {
+                Ok(()) => {
+                    if failures != 0 {
+                        tracing::info!("local state sync recovered");
+                    }
+                    failures = 0;
                 }
-                if error == StateError::Unsupported && !self.store.unsupported_pools.is_empty() {
-                    return;
-                } // Only statically unsupported topology is permanent. A protocol
-                // version mismatch is block-dependent and can recover on reorg.
+                Err(error) => {
+                    tracing::warn!(%error,"local state sync incomplete");
+                    if matches!(error, StateError::Incomplete | StateError::Unsupported) {
+                        self.store.clear_pending_universe();
+                    }
+                    if *error == StateError::Unsupported && !self.store.unsupported_pools.is_empty()
+                    {
+                        return;
+                    } // Only statically unsupported topology is permanent. A protocol
+                    // version mismatch is block-dependent and can recover on reorg.
+                    failures = failures.saturating_add(1);
+                }
             }
-            tokio::time::sleep(Duration::from_millis(self.store.config.poll_interval_ms)).await;
+            self.store.state.write().unwrap().consecutive_failures = failures;
+            let delay = backoff_delay_ms(failures, self.store.config.poll_interval_ms);
+            if failures > 1 {
+                tracing::warn!(
+                    failures,
+                    delay_ms = delay,
+                    "local state sync backing off after repeated failures"
+                );
+            }
+            tokio::time::sleep(Duration::from_millis(delay)).await;
         }
     }
 
@@ -1951,5 +1992,17 @@ mod writer_tests {
         assert!(store.has_pending_universe());
         assert_eq!(store.graph().pool_count(), 1);
         assert_eq!(store.skipped_pools.read().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn backoff_grows_exponentially_and_caps_at_one_minute() {
+        assert_eq!(backoff_delay_ms(0, 1000), 1000);
+        assert_eq!(backoff_delay_ms(0, 0), 1);
+        assert_eq!(backoff_delay_ms(1, 1000), 2000);
+        assert_eq!(backoff_delay_ms(2, 1000), 4000);
+        assert_eq!(backoff_delay_ms(5, 1000), 32000);
+        assert_eq!(backoff_delay_ms(6, 1000), 60000);
+        assert_eq!(backoff_delay_ms(50, 1000), 60000);
+        assert_eq!(backoff_delay_ms(1, 60000), 60000);
     }
 }
